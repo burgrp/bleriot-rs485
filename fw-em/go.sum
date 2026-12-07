@@ -1,13 +1,11 @@
-github.com/burgrp/bleriot/lib v1.10.3 h1:+ZWNP1djcQ/ETViZWU8N0qaz49Vv1RqmrHQtFVSqKkM=
-github.com/burgrp/bleriot/lib v1.10.3/go.mod h1:528uM0A0HmED76/zYdDyHzulFqipJrF4LCvJDFB4AtM=
-github.com/burgrp/bleriot/lib v1.11.0 h1:RyQekpCcUtNdiXkXJxNffNoCQ5FfrPubwTRdglpOxZs=
-github.com/burgrp/bleriot/lib v1.11.0/go.mod h1:528uM0A0HmED76/zYdDyHzulFqipJrF4LCvJDFB4AtM=
+github.com/burgrp/bleriot/lib v1.14.1 h1:HUwWUw0QGvSNkpKqzBeVDAHCOxkIDO0MxVK/PyAtLPc=
+github.com/burgrp/bleriot/lib v1.14.1/go.mod h1:BtssXtOG1Vpl5BpUFtIdePT2P/gcF8MFWgbrhgCsHrA=
 github.com/burgrp/reg v1.0.15 h1:Z/xL+xW/WntQ2UEc7WrS0TBbSaGs4kbi3+2UjidY4Rw=
 github.com/burgrp/reg v1.0.15/go.mod h1:hvDI6sL/cvfcOCCA+reXCe8T6eMgqAJxj7OClXq99zw=
 github.com/burgrp/tinygo-drivers/bb/spi v1.0.0 h1:vJg7NLwEL7Dlqln6lH3Zfid/7o7qDLC+lnY/XD4YU5Y=
 github.com/burgrp/tinygo-drivers/bb/spi v1.0.0/go.mod h1:ryUKCGYUQUGbb+z/OsbomhY+CdFnDk4x2EpeK06xc8Q=
-github.com/burgrp/tinygo-drivers/pan211x v1.0.0 h1:4Y9NQBapSEHkDa0+qS5aXzcUy5E+RhQJPo9JV1oxWjc=
-github.com/burgrp/tinygo-drivers/pan211x v1.0.0/go.mod h1:TEGCo2HQXxFmH7uD019FVPzgT/EA/XplevJrSjKRiQ8=
+github.com/burgrp/tinygo-drivers/pan211x v1.0.2 h1:H5SdjKdR0MmluOJAgIFiTTZ6ZIeihRv83kGFr74tChY=
+github.com/burgrp/tinygo-drivers/pan211x v1.0.2/go.mod h1:TEGCo2HQXxFmH7uD019FVPzgT/EA/XplevJrSjKRiQ8=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
 github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
