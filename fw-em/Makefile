@@ -1,4 +1,4 @@
-INSTANCE ?= em.grid
+INSTANCE ?= em.test
 
 .PHONY: build flash gdb rtt install-pack disassembly new hub
 

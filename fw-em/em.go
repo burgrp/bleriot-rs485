@@ -3,6 +3,7 @@
 package energymeter
 
 import (
+	"image/color"
 	"machine"
 	"runtime"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"github.com/burgrp/bleriot-rs485/fw-em/spec"
 	"github.com/burgrp/bleriot/lib/node"
 	"github.com/burgrp/bleriot/lib/node/pan211x"
+	"github.com/burgrp/tinygo-drivers/ws2812"
 )
 
 const (
@@ -93,27 +95,73 @@ func finiteFloat32Bits(raw int32) bool {
 	return uint32(raw)&0x7F800000 != 0x7F800000
 }
 
+type statusLED struct {
+	driver      ws2812.Device
+	colors      [1]color.RGBA
+	rgb         int32
+	initialized bool
+}
+
+func (led *statusLED) write(rgb int32) error {
+	if led.initialized && led.rgb == rgb {
+		return nil
+	}
+	led.colors[0] = color.RGBA{
+		R: byte(rgb >> 16),
+		G: byte(rgb >> 8),
+		B: byte(rgb),
+		A: 255,
+	}
+	if err := led.driver.WriteColors(led.colors[:]); err != nil {
+		return err
+	}
+	// Keep DIN low long enough to latch the color before another frame.
+	time.Sleep(300 * time.Microsecond)
+	led.rgb = rgb
+	led.initialized = true
+	return nil
+}
+
+func (led *statusLED) haltBlink(period time.Duration) {
+	for {
+		for _, rgb := range [...]int32{statusLEDErrorRGB, 0} {
+			if err := led.write(rgb); err != nil {
+				println("failed to update status LED:", err.Error())
+				haltBlink(period)
+			}
+			time.Sleep(period)
+		}
+	}
+}
+
 // Run starts the RS485 energy-meter firmware with baked provisioning and configuration.
 func Run(provisioning node.Provisioning, config spec.Config) {
-	pinStatus.Configure(machine.PinConfig{Mode: machine.PinOutput})
+	device := &Device{}
+	pinStatus.Configure(machine.PinConfig{Mode: machine.PinInputPulldown})
 	pinStatus.Low()
+	pinStatus.Configure(machine.PinConfig{Mode: machine.PinOutput})
+	time.Sleep(300 * time.Microsecond)
+	led := statusLED{driver: ws2812.NewWS2812(pinStatus)}
+	if err := led.write(device.statusLEDColor(false, true)); err != nil {
+		println("failed to start status LED:", err.Error())
+		haltBlink(100 * time.Millisecond)
+	}
 
 	config, err := normalizedConfig(config)
 	if err != nil {
 		println(err.Error())
-		haltBlink(100 * time.Millisecond)
+		led.haltBlink(100 * time.Millisecond)
 	}
 	transport, err := newRS485Transport(config)
 	if err != nil {
 		println(err.Error())
-		haltBlink(100 * time.Millisecond)
+		led.haltBlink(100 * time.Millisecond)
 	}
 
-	device := &Device{}
 	n, err := pan211x.StartNode(provisioning, pinRadioSCK, pinRadioData, pinRadioCSN, device)
 	if err != nil {
 		println("failed to start BleRiot node:", err.Error())
-		haltBlink(100 * time.Millisecond)
+		led.haltBlink(100 * time.Millisecond)
 	}
 
 	println("Bleriot RS485 energy meter starting")
@@ -125,7 +173,11 @@ func Run(provisioning node.Provisioning, config spec.Config) {
 		disconnect: int64(time.Duration(config.DisconnectMs) * time.Millisecond),
 	}).run()
 	for {
-		n.Poll()
+		online, pulse, _ := n.PollWithStatus()
+		if err := led.write(device.statusLEDColor(online, pulse)); err != nil {
+			println("failed to update status LED:", err.Error())
+			haltBlink(100 * time.Millisecond)
+		}
 		runtime.Gosched()
 	}
 }

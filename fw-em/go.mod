@@ -2,7 +2,10 @@ module github.com/burgrp/bleriot-rs485/fw-em
 
 go 1.25.2
 
-require github.com/burgrp/bleriot/lib v1.14.1
+require (
+	github.com/burgrp/bleriot/lib v1.14.1
+	github.com/burgrp/tinygo-drivers/ws2812 v1.0.0
+)
 
 require (
 	github.com/burgrp/reg v1.0.15 // indirect

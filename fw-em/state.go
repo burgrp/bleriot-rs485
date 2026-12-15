@@ -6,6 +6,12 @@ import (
 	"github.com/burgrp/bleriot-rs485/fw-em/spec"
 )
 
+const (
+	statusLEDOnlineRGB  = 0x00FF10
+	statusLEDOfflineRGB = 0xFF3000
+	statusLEDErrorRGB   = 0xFF000A
+)
+
 var measurementTags = [...]uint16{
 	spec.RegVoltage1, spec.RegVoltage2, spec.RegVoltage3,
 	spec.RegCurrent1, spec.RegCurrent2, spec.RegCurrent3,
@@ -56,6 +62,22 @@ func setAtomicBit(value *atomic.Uint32, mask uint32, set bool) {
 			return
 		}
 	}
+}
+
+func (device *Device) statusLEDColor(online, pulse bool) int32 {
+	if !online {
+		if pulse {
+			return statusLEDOfflineRGB
+		}
+		return 0
+	}
+	if device.valid.Load() != 0 {
+		return statusLEDOnlineRGB
+	}
+	if pulse {
+		return statusLEDErrorRGB
+	}
+	return 0
 }
 
 type measurementFreshness struct {
